@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IFSC CODE</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="min-h-screen flex items-center justify-center bg-slate-800 px-4">
+  <div class="bg-white shadow-lg rounded-2xl p-8 w-full max-w-md">
+    <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">
+      Get Bank Details by IFSC Code
+    </h2>
+    <input type="text" id="ifscInput" placeholder="Enter IFSC Code" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4"/>
+    <div class="flex justify-center">
+    <button id="searchBtn" class="w-[100px] bg-blue-700 hover:bg-blue-400 text-white font-semibold py-2 rounded-lg transition">
+      Search
+    </button>
+    </div>
+    <div id="result" class="mt-6 p-4 border border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-800 hidden">
+    </div>
+  </div>
+</div>
+
+
+<script>
+    const input = document.getElementById("ifscInput");
+    const search = document.getElementById("searchBtn");
+    const result = document.getElementById("result");
+
+    search.addEventListener("click", ()=>{
+        const ifsc = input.value.trim().toUpperCase();
+        if (ifsc === ""){
+            result.innerHTML = "<p class = 'text-red-500'>Please Enter an IFSC code</p>"
+            return;
+        }
+        fetchIFSCDetails(ifsc);
+    })
+
+    const fetchIFSCDetails = async (ifsc)=>{
+        const url=`https://ifsc.razorpay.com/${ifsc}`;
+        try{
+            const response = await fetch(url);
+            if (!response.ok){
+                throw new Error("Invalid IFSC code or server error");
+            }
+            const data = await response.json();
+            result.innerHTML = 
+            `<div class="bg-white rounded shadow p-4">
+                <h2 class="text-lg font-semibold mb-2">Bank Details</h2>
+                <p><strong>Bank : </strong> ${data.BANK}</p>
+                <p><strong>Branch : </strong> ${data.BRANCH}</p>
+                <p><strong>Address : </strong> ${data.ADDRESS}</p>
+                <p><strong>State : </strong> ${data.STATE}</p>
+                <p><strong>District : </strong> ${data.DISTRICT}</p>
+                <p><strong>City : </strong> ${data.CITY}</p>
+            </div>`;
+            result.classList.remove("hidden");
+        } catch (error){
+            result.innerHTML = `<p class='text-red-600 font-medium'>Error : ${error.message}</p>`;
+        }
+    };
+</script>
+</body>
+</html>
